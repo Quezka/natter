@@ -53,6 +53,8 @@ MESSAGES = {
         "запуститься свёрнутым в трей (так Natter запускается при входе в систему)",
     "{app} {version} by {developer}": "{app} {version}, автор {developer}",
     "show or hide the running Natter": "показать или скрыть Natter",
+    "Show messages in the desktop's Do Not Disturb": "Показывать сообщения в режиме «Не беспокоить» компьютера",
+    "WhatsApp messages still pop up when the computer's own Do Not Disturb is on.": "Сообщения WhatsApp появляются, даже когда на компьютере включён режим «Не беспокоить».",
     "Do Not Disturb": "Не беспокоить",
     "Settings…": "Настройки…",
     "{app} settings": "Настройки {app}",

@@ -4,6 +4,10 @@ All notable changes to Natter. Versions follow [Semantic Versioning](https://sem
 patch for fixes, minor for new features, major for breaking changes (while below 1.0,
 breaking changes bump the minor version).
 
+## [0.12.0] - 2026-11-30
+
+- **Messages show up during the desktop's Do Not Disturb.** On GNOME, WhatsApp messages now still pop up while the computer's own Do Not Disturb is on. A switch in Settings turns this off; Natter's own Do Not Disturb still silences everything.
+
 ## [0.11.0] - 2026-11-15
 
 - **Calls work on Linux.** Natter now runs WhatsApp on Chromium (Ubuntu's Qt WebEngine, installed with Natter) instead of WebKitGTK: voice and video calls, screen sharing and every video format, like in Chrome.

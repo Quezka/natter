@@ -69,6 +69,14 @@ class SettingsWindow(QDialog):
         _switch(lay, _("Do Not Disturb"),
                 _("Messages arrive without a pop-up or a sound; the unread count on the tray icon still shows."),
                 prefs.do_not_disturb, actions.dnd)
+
+        def through(on: bool) -> None:
+            prefs.through_system_dnd = on
+            actions.changed()
+
+        _switch(lay, _("Show messages in the desktop's Do Not Disturb"),
+                _("WhatsApp messages still pop up when the computer's own Do Not Disturb is on."),
+                prefs.through_system_dnd, through)
         col.addWidget(card)
 
         card, lay = _card(_("Starting"))

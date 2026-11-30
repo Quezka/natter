@@ -52,8 +52,9 @@ def _ask_running(message: bytes) -> bool:
 class _Notifier:
     """Desktop notifications over D-Bus (org.freedesktop.Notifications), clickable, as Natter's own."""
 
-    def __init__(self, on_click) -> None:
+    def __init__(self, on_click, urgent=lambda: False) -> None:
         from gi.repository import Gio
+        self._urgent = urgent  # true -> critical urgency: gnome shows it even in do not disturb
         self._live: dict[int, object] = {}  # notification id -> QWebEngineNotification
         self._on_click = on_click
         try:
@@ -71,7 +72,8 @@ class _Notifier:
         args = GLib.Variant("(susssasa{sv}i)", (
             config.APP_NAME, 0, config.APP_ID, note.title() or config.APP_NAME, note.message(),
             ["default", _("Open {app}").format(app=config.APP_NAME)],
-            {"desktop-entry": GLib.Variant("s", config.APP_ID), "urgency": GLib.Variant("y", 1)}, -1))
+            {"desktop-entry": GLib.Variant("s", config.APP_ID), "urgency": GLib.Variant("y", 2 if self._urgent() else 1)},
+            -1))
         try:
             reply = self._bus.call_sync("org.freedesktop.Notifications", "/org/freedesktop/Notifications",
                                         "org.freedesktop.Notifications", "Notify", args, None, 0, 2000, None)
@@ -101,6 +103,15 @@ class _Notifier:
             self._on_click()
         elif name == "NotificationClosed":
             self._live.pop(nid, None)
+
+
+def _desktop_dnd_on() -> bool:
+    """GNOME's Do Not Disturb (banners off); False on a desktop without it."""
+    from gi.repository import Gio
+    source = Gio.SettingsSchemaSource.get_default()
+    if source is None or source.lookup("org.gnome.desktop.notifications", True) is None:
+        return False
+    return not Gio.Settings.new("org.gnome.desktop.notifications").get_boolean("show-banners")
 
 
 def _gnome_shortcuts():
@@ -196,7 +207,7 @@ def run(debug: bool, background: bool, argv: list[str], toggle: bool = False) ->
         else:
             show_window()
 
-    notifier = _Notifier(show_window)
+    notifier = _Notifier(show_window, lambda: prefs.through_system_dnd and _desktop_dnd_on())
 
     def present(note) -> None:
         if not prefs.do_not_disturb:  # quiet: nothing pops up; the tray still counts what's unread

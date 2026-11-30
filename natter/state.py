@@ -80,6 +80,7 @@ class Preferences:
     update_last_check: str = ""
     update_skipped: str = ""  # a version the user said "skip this version" to
     do_not_disturb: bool = False  # WhatsApp's notifications stay quiet; the unread count still shows
+    through_system_dnd: bool = True  # linux: messages still pop up while the desktop's own Do Not Disturb is on
     memory_saver: bool = True  # a memory limit and a smaller cache for the web page (applies after a restart)
     spell_languages: str = "en_US,it_IT,ru_RU"  # comma-separated; the user writes in all three
     shortcut: str = ""  # the desktop shortcut that shows and hides Natter, once set up (e.g. "<Control><Alt>w")

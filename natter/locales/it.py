@@ -53,6 +53,8 @@ MESSAGES = {
         "avvia nascosto nell’area di notifica (usato all’avvio con l’accesso)",
     "{app} {version} by {developer}": "{app} {version}, di {developer}",
     "show or hide the running Natter": "mostra o nascondi Natter",
+    "Show messages in the desktop's Do Not Disturb": "Mostra i messaggi anche con «Non disturbare» del computer",
+    "WhatsApp messages still pop up when the computer's own Do Not Disturb is on.": "I messaggi di WhatsApp compaiono anche quando il «Non disturbare» del computer è attivo.",
     "Do Not Disturb": "Non disturbare",
     "Settings…": "Impostazioni…",
     "{app} settings": "Impostazioni di {app}",
