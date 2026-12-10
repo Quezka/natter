@@ -6,6 +6,7 @@ PLURALS = {
 }
 
 MESSAGES = {
+    'Opening WhatsApp…': 'Открываем WhatsApp…',
     # ---- updates --------------------------------------------------------------------
     "Can't reach GitHub to check for updates. Check your internet connection.": 'Не удаётся связаться с GitHub, чтобы проверить обновления. Проверьте подключение к интернету.',
     'Check for updates automatically': 'Проверять обновления автоматически',

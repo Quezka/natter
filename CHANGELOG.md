@@ -4,6 +4,10 @@ All notable changes to Natter. Versions follow [Semantic Versioning](https://sem
 patch for fixes, minor for new features, major for breaking changes (while below 1.0,
 breaking changes bump the minor version).
 
+## [0.13.0] - 2026-12-10
+
+- A startup screen on Linux: Natter's icon and name on a plain background while WhatsApp opens, instead of a blank white window.
+
 ## [0.12.0] - 2026-11-30
 
 - **Messages show up during the desktop's Do Not Disturb.** On GNOME, WhatsApp messages now still pop up while the computer's own Do Not Disturb is on. A switch in Settings turns this off; Natter's own Do Not Disturb still silences everything.

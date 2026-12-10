@@ -142,7 +142,7 @@ def run(debug: bool, background: bool, argv: list[str], toggle: bool = False) ->
     from PySide6.QtWebEngineCore import (QWebEngineDownloadRequest, QWebEnginePage, QWebEnginePermission,
                                          QWebEngineProfile, QWebEngineScript)
     from PySide6.QtWebEngineWidgets import QWebEngineView
-    from PySide6.QtWidgets import QApplication, QMainWindow
+    from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QStackedWidget, QVBoxLayout, QWidget
 
     QGuiApplication.setDesktopFileName(config.APP_ID)
     app = QApplication(argv)
@@ -285,7 +285,17 @@ def run(debug: bool, background: bool, argv: list[str], toggle: bool = False) ->
 
     view = QWebEngineView()
     view.setPage(page)
-    window.setCentralWidget(view)
+    # startup screen: icon + name on plain bg until whatsapp's first load (chromium = blank white till then)
+    stack = QStackedWidget()
+    stack.addWidget(splash_widget(QLabel, QVBoxLayout, QWidget, Qt, icon, QGuiApplication))
+    stack.addWidget(view)
+    window.setCentralWidget(stack)
+
+    def show_page(*_args) -> None:
+        stack.setCurrentWidget(view)
+
+    page.loadFinished.connect(show_page)
+    QTimer.singleShot(20000, show_page)  # slow net: whatsapp's own loading screen beats a stuck splash
     window.setWindowTitle(config.APP_NAME)
     screen = app.primaryScreen()
     area = (screen.availableGeometry().width(), screen.availableGeometry().height()) if screen else None
@@ -465,6 +475,31 @@ def run(debug: bool, background: bool, argv: list[str], toggle: bool = False) ->
     if not background:
         show_window()
     return app.exec()
+
+
+def splash_widget(QLabel, QVBoxLayout, QWidget, Qt, icon, QGuiApplication):
+    """Plain suite background, the app icon, the name and one quiet line: no gradient, no animation."""
+    dark = QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
+    t = look.DARK if dark else look.LIGHT
+    widget = QWidget()
+    widget.setObjectName("splash")
+    widget.setStyleSheet(f"#splash {{ background: {t['bg']}; }} QLabel {{ color: {t['text']}; background: transparent; }}")
+    box = QVBoxLayout(widget)
+    box.addStretch(1)
+    picture = QLabel()
+    picture.setPixmap(icon.pixmap(112, 112))
+    picture.setAlignment(Qt.AlignCenter)
+    box.addWidget(picture)
+    name = QLabel(config.APP_NAME)
+    name.setAlignment(Qt.AlignCenter)
+    name.setStyleSheet("font-size: 26pt; font-weight: 800; margin-top: 12px;")
+    box.addWidget(name)
+    line = QLabel(_("Opening WhatsApp…"))
+    line.setAlignment(Qt.AlignCenter)
+    line.setStyleSheet(f"font-size: 14pt; color: {t['muted']};")
+    box.addWidget(line)
+    box.addStretch(1)
+    return widget
 
 
 class QDesktopServicesDir:
