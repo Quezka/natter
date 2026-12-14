@@ -496,7 +496,7 @@ def splash_widget(QLabel, QVBoxLayout, QWidget, Qt, icon, QGuiApplication):
     box.addWidget(name)
     line = QLabel(_("Opening WhatsApp…"))
     line.setAlignment(Qt.AlignCenter)
-    line.setStyleSheet(f"font-size: 14pt; color: {t['muted']};")
+    line.setStyleSheet(f"font-size: 15pt; color: {t['muted']};")
     box.addWidget(line)
     box.addStretch(1)
     return widget

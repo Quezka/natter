@@ -37,3 +37,13 @@ def test_page_notifications_are_checked_and_keyed_by_chat():
     for bad in ("nope", '{"kind": "run", "id": 1}', '{"kind": "show", "id": "1"}', "[]"):
         assert webpage.notify_message(bad) is None
     assert "requestPermission" in webpage.LINUX_NOTIFY_SCRIPT and "natterNotify" in webpage.LINUX_NOTIFY_SCRIPT
+
+
+def test_qt_sheet_is_plain_big_and_within_the_suite_radius():
+    import re
+    for dark in (False, True):
+        sheet = look.qt_css(dark, "/x/assets")
+        assert "gradient" not in sheet and "QFrame#card" in sheet
+        assert all(int(r) <= 12 for r in re.findall(r"border-radius: (\d+)px", sheet))
+        assert all(float(p) >= 12 for p in re.findall(r"font-size: ([\d.]+)pt", sheet))  # 12pt ~ 16px
+        assert f"/x/assets/check-{'dark' if dark else 'light'}.svg" in sheet
