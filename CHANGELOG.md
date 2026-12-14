@@ -4,6 +4,12 @@ All notable changes to Natter. Versions follow [Semantic Versioning](https://sem
 patch for fixes, minor for new features, major for breaking changes (while below 1.0,
 breaking changes bump the minor version).
 
+## [0.14.0] - 2026-12-14
+
+- **Settings and update windows have the suite's new look**, in light and dark: bigger text, higher-contrast hints, big tick boxes and clearer buttons.
+- Setting names wrap instead of running off the side (Italian and Russian included), and you can click them to flip the switch. The Settings window no longer scrolls sideways.
+- In the update offer only the main button stands out, and Enter picks it.
+
 ## [0.13.0] - 2026-12-10
 
 - A startup screen on Linux: Natter's icon and name on a plain background while WhatsApp opens, instead of a blank white window.
