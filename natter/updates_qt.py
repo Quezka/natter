@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QLabel, QMessageBox, Q
 
 from natter import config
 from natter.i18n import _
+from natter.settings_qt import style
 from natter.updates import AvailableUpdate, UpdateError, Updater
 
 FIRST_CHECK_MS = 30_000
@@ -90,21 +91,23 @@ class UpdateUI(QObject):
     def _tell(self, title: str, text: str) -> None:
         box = QMessageBox(QMessageBox.Information, title, text, QMessageBox.Ok, self._parent())
         box.setAttribute(Qt.WA_DeleteOnClose)
+        style(box)
         box.show()
 
     def _offer(self, update: AvailableUpdate) -> None:
         dialog = QDialog(self._parent())
         dialog.setWindowTitle(_("Update available"))
         dialog.setAttribute(Qt.WA_DeleteOnClose)
-        dialog.resize(480, 340)
+        dialog.resize(560, 440)
+        style(dialog)
         layout = QVBoxLayout(dialog)
-        heading = QLabel(_("{app} {version} is available").format(app=config.APP_NAME, version=update.version))
-        font = heading.font()
-        font.setPointSizeF(font.pointSizeF() * 1.3)
-        font.setBold(True)
-        heading.setFont(font)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(10)
+        heading = QLabel(_("{app} {version} is available").format(app=config.APP_NAME, version=update.version),
+                         objectName="heading", wordWrap=True)
         layout.addWidget(heading)
-        layout.addWidget(QLabel(_("You have {current}. Here's what's new:").format(current=update.current)))
+        layout.addWidget(QLabel(_("You have {current}. Here's what's new:").format(current=update.current),
+                                wordWrap=True))
         notes = QTextEdit(readOnly=True)
         notes.setPlainText(update.notes.strip() or _("No release notes."))
         layout.addWidget(notes, 1)
@@ -113,7 +116,10 @@ class UpdateUI(QObject):
         later = box.addButton(_("Later"), QDialogButtonBox.RejectRole)
         go = box.addButton(_("Update now") if update.can_install else _("Open download page"),
                            QDialogButtonBox.AcceptRole)
+        for quiet in (skip, later):
+            quiet.setAutoDefault(False)  # only the main action takes Enter and the strong colour
         go.setDefault(True)
+        go.setFocus()
         layout.addWidget(box)
 
         def clicked(button: QPushButton) -> None:
@@ -127,19 +133,21 @@ class UpdateUI(QObject):
                     self._open_url(update.page_url)
 
         box.clicked.connect(clicked)
-        later.setAutoDefault(False)
         dialog.show()
 
     def _show_progress(self, text: str) -> None:
         dialog = QDialog(self._parent())
         dialog.setWindowTitle(config.APP_NAME)
         dialog.setWindowFlag(Qt.WindowCloseButtonHint, False)  # no closing it halfway
+        style(dialog)
         layout = QVBoxLayout(dialog)
-        self._status = QLabel(text)
+        layout.setContentsMargins(20, 18, 20, 18)
+        layout.setSpacing(12)
+        self._status = QLabel(text, wordWrap=True)
         self._bar = QProgressBar()
         layout.addWidget(self._status)
         layout.addWidget(self._bar)
-        dialog.resize(380, dialog.sizeHint().height())
+        dialog.resize(440, dialog.sizeHint().height())
         dialog.show()
         self._progress = dialog
 

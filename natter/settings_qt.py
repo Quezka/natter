@@ -5,11 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea,
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
                                QVBoxLayout, QWidget)
 
-from natter import __version__, config, i18n
+from natter import __version__, config, i18n, look
 from natter.i18n import _
 from natter.state import Preferences
 
@@ -26,24 +29,58 @@ class Actions:
     check_updates: Callable[[], None]
 
 
+ASSETS = Path(__file__).resolve().parent / "assets"
+
+
+def is_dark() -> bool:
+    return QGuiApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
+
+
+def style(widget: QWidget) -> None:
+    """The suite look (look.qt_css) on one of Natter's own windows, following the desktop's light/dark."""
+    widget.setStyleSheet(look.qt_css(is_dark(), ASSETS.as_posix()))
+
+
 def _card(title: str) -> tuple[QFrame, QVBoxLayout]:
     card = QFrame(objectName="card")
     layout = QVBoxLayout(card)
-    layout.setContentsMargins(18, 14, 18, 14)
+    layout.setContentsMargins(20, 16, 20, 16)
+    layout.setSpacing(4)
     heading = QLabel(title, objectName="cardTitle")
     layout.addWidget(heading)
     return card, layout
 
 
+class _Title(QLabel):
+    """A switch's words: they wrap (Italian and Russian run long) and a click on them flips the switch."""
+
+    def __init__(self, text: str, box: QCheckBox) -> None:
+        super().__init__(text, wordWrap=True, objectName="rowTitle")
+        self._box = box
+        self.setCursor(Qt.PointingHandCursor)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.LeftButton:
+            self._box.toggle()
+        super().mouseReleaseEvent(event)
+
+
 def _switch(layout: QVBoxLayout, title: str, hint: str, on: bool, toggled) -> QCheckBox:
-    box = QCheckBox(title)
+    box = QCheckBox(objectName="switch")
+    box.setFixedSize(28, 28)
+    box.setAccessibleName(title)
     box.setChecked(on)
     box.toggled.connect(toggled)
-    layout.addWidget(box)
+    grid = QGridLayout()
+    grid.setContentsMargins(0, 6, 0, 6)
+    grid.setHorizontalSpacing(12)
+    grid.setVerticalSpacing(2)
+    grid.addWidget(box, 0, 0, Qt.AlignTop)
+    grid.addWidget(_Title(title, box), 0, 1)
     if hint:
-        small = QLabel(hint, wordWrap=True, objectName="hint")
-        small.setIndent(26)
-        layout.addWidget(small)
+        grid.addWidget(QLabel(hint, wordWrap=True, objectName="hint"), 1, 1)
+    grid.setColumnStretch(1, 1)
+    layout.addLayout(grid)
     return box
 
 
@@ -52,16 +89,12 @@ class SettingsWindow(QDialog):
         super().__init__(parent)
         self.setWindowTitle(_("Settings"))
         self.setAttribute(Qt.WA_DeleteOnClose)
-        self.resize(520, 600)
-        self.setStyleSheet("""
-            QFrame#card { border-radius: 20px; background: palette(base); }
-            QLabel#cardTitle { color: palette(highlight); font-weight: bold; }
-            QLabel#hint { color: palette(placeholder-text); }
-            QLabel#title { font-size: 22pt; font-weight: 800; }
-            QCheckBox { padding: 6px 0; font-weight: 600; }
-        """)
-        inner = QWidget()
+        self.resize(580, 660)  # fits 1366x768 with a panel; scrolls below that
+        self.setMinimumSize(420, 360)
+        style(self)
+        inner = QWidget(objectName="natterPage")
         col = QVBoxLayout(inner)
+        col.setContentsMargins(6, 6, 6, 6)
         col.setSpacing(10)
         col.addWidget(QLabel(_("Settings"), objectName="title"))
 
@@ -100,6 +133,7 @@ class SettingsWindow(QDialog):
 
         card, lay = _card(_("Language and updates"))
         row = QHBoxLayout()
+        row.setSpacing(12)
         row.addWidget(QLabel(_("Language")))
         languages = QComboBox()
         for code, name in i18n.LANGUAGES:
@@ -118,6 +152,7 @@ class SettingsWindow(QDialog):
                              objectName="hint"))
         col.addStretch(1)
         scroll = QScrollArea(widgetResizable=True, frameShape=QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)  # words wrap instead
         scroll.setWidget(inner)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(10, 10, 10, 10)

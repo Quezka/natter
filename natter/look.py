@@ -54,6 +54,74 @@ def css(dark: bool) -> str:
     """
 
 
+# qt radius <= 12 (suite rule) ; body 12pt ~ 16px <- user sees poorly ; targets >= 40px
+QT_RADIUS = 12
+
+
+def qt_css(dark: bool, assets: str = "") -> str:
+    """The Qt style sheet for Natter's own windows (Settings, update dialogs): the suite's tokens, plain
+    background, big high-contrast text and big targets. Never a gradient."""
+    t = DARK if dark else LIGHT
+    r = QT_RADIUS
+    check = f"{assets}/check-{'dark' if dark else 'light'}.svg" if assets else ""
+    tick = f"image: url({check});" if check else ""
+    return f"""
+    QDialog, QMessageBox {{ background-color: {t["bg"]}; color: {t["text"]}; font-size: 12pt; }}
+    QWidget#natterPage {{ background-color: {t["bg"]}; }}
+    QScrollArea, QScrollArea > QWidget > QWidget {{ background-color: {t["bg"]}; border: none; }}
+    QLabel {{ color: {t["text"]}; background: transparent; font-size: 12pt; }}
+    QLabel#title {{ font-size: 22pt; font-weight: 800; }}
+    QLabel#heading {{ font-size: 15pt; font-weight: 800; }}
+    QLabel#hint {{ color: {t["muted"]}; font-size: 12pt; }}
+    QLabel#cardTitle {{ color: {t["accent"]}; font-size: 13pt; font-weight: 800; }}
+    QFrame#card {{
+        background-color: {t["surface"]};
+        border: 1px solid {rgba(t["border"], 0.55)};
+        border-radius: {r}px;
+    }}
+    QLabel#rowTitle {{ font-size: 12pt; font-weight: 700; padding-top: 2px; }}
+    QCheckBox {{ color: {t["text"]}; font-size: 12pt; font-weight: 600; spacing: 12px; }}
+    QCheckBox#switch {{ spacing: 0; }}
+    QCheckBox::indicator {{
+        width: 22px; height: 22px; border-radius: 6px;
+        border: 2px solid {t["muted"]}; background: {t["surface"]};
+    }}
+    QCheckBox::indicator:checked {{ border-color: {t["accent"]}; background: {t["accent"]}; {tick} }}
+    QCheckBox::indicator:focus {{ border-color: {t["accent"]}; border-width: 3px; }}
+    QScrollBar:vertical {{ background: {t["bg"]}; width: 14px; margin: 2px; }}
+    QScrollBar::handle:vertical {{ background: {t["border"]}; border-radius: 5px; min-height: 40px; }}
+    QScrollBar::handle:vertical:hover {{ background: {t["muted"]}; }}
+    QScrollBar::add-line, QScrollBar::sub-line {{ height: 0; width: 0; }}
+    QScrollBar::add-page, QScrollBar::sub-page {{ background: none; }}
+    QPushButton {{
+        background-color: {t["accent_soft"]}; color: {t["text"]};
+        border: 1px solid {rgba(t["border"], 0.55)}; border-radius: {r}px;
+        font-size: 12pt; font-weight: 700; padding: 8px 18px; min-height: 24px;
+    }}
+    QPushButton:hover {{ background-color: {mix(t["accent_soft"], t["accent"], 0.18)}; }}
+    QPushButton:focus {{ border: 2px solid {t["accent"]}; }}
+    QPushButton:default {{ background-color: {t["accent"]}; color: {t["on_accent"]}; border-color: {t["accent"]}; }}
+    QComboBox {{
+        background-color: {t["raised"]}; color: {t["text"]};
+        border: 1px solid {t["border"]}; border-radius: {r}px;
+        font-size: 12pt; padding: 6px 12px; min-height: 28px;
+    }}
+    QComboBox:focus {{ border: 2px solid {t["accent"]}; }}
+    QComboBox QAbstractItemView {{
+        background-color: {t["surface"]}; color: {t["text"]}; font-size: 12pt;
+        selection-background-color: {t["accent_soft"]}; selection-color: {t["text"]};
+    }}
+    QTextEdit {{
+        background-color: {t["surface"]}; color: {t["text"]}; font-size: 12pt;
+        border: 1px solid {rgba(t["border"], 0.55)}; border-radius: {r}px; padding: 8px;
+    }}
+    QProgressBar {{
+        background-color: {t["raised"]}; border: none; border-radius: 6px; min-height: 12px; max-height: 12px;
+    }}
+    QProgressBar::chunk {{ background-color: {t["accent"]}; border-radius: 6px; }}
+    """
+
+
 SHORTCUT = "<Control><Alt>w"
 SHORTCUT_PATH = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/natter-toggle/"
 
